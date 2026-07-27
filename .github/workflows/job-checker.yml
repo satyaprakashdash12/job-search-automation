@@ -1,0 +1,41 @@
+name: 🚀 Automated Job Search & ATS Alert
+
+on:
+  schedule:
+    # Run every 4 hours (at 00:00, 04:00 , 08:00, 12:00, 16:00, 20:00 , 24:00 UTC)
+    - cron: '0 0,4,8,12,16,20,24 * * *'
+  
+  # Allow manual trigger from Actions tab
+  workflow_dispatch:
+
+jobs:
+  job-search:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: 📥 Checkout code
+      uses: actions/checkout@v3
+    
+    - name: 🐍 Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+    
+    - name: 📦 Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+    
+    - name: 🔍 Run job search & ATS matching
+      env:
+        TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      run: python main.py
+    
+    - name: ✅ Completed
+      if: success()
+      run: echo "Job search completed successfully!"
+    
+    - name: ❌ Failed
+      if: failure()
+      run: echo "Job search encountered an error. Check logs above."
